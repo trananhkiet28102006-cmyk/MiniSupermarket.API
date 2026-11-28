@@ -39,6 +39,11 @@
             btnAdd = new Button();
             btnUpdate = new Button();
             btnDelete = new Button();
+            lblKeyword = new Label();
+            txtKeyword = new TextBox();
+            btnSearch = new Button();
+            dgvCategories = new DataGridView();
+            ((System.ComponentModel.ISupportInitialize)dgvCategories).BeginInit();
             SuspendLayout();
             // 
             // lblTitle
@@ -116,6 +121,7 @@
             btnLoad.TabIndex = 7;
             btnLoad.Text = "Tải dữ liệu";
             btnLoad.UseVisualStyleBackColor = false;
+            btnLoad.Click += btnLoad_Click;
             // 
             // btnAdd
             // 
@@ -130,6 +136,7 @@
             btnAdd.TabIndex = 8;
             btnAdd.Text = "Thêm mới";
             btnAdd.UseVisualStyleBackColor = false;
+            btnAdd.Click += btnAdd_Click;
             // 
             // btnUpdate
             // 
@@ -144,6 +151,7 @@
             btnUpdate.TabIndex = 9;
             btnUpdate.Text = "Cập nhật";
             btnUpdate.UseVisualStyleBackColor = false;
+            btnUpdate.Click += btnUpdate_Click;
             // 
             // btnDelete
             // 
@@ -158,6 +166,58 @@
             btnDelete.TabIndex = 10;
             btnDelete.Text = "Xóa";
             btnDelete.UseVisualStyleBackColor = false;
+            btnDelete.Click += btnDelete_Click;
+            // 
+            // lblKeyword
+            // 
+            lblKeyword.AutoSize = true;
+            lblKeyword.Location = new Point(25, 285);
+            lblKeyword.Name = "lblKeyword";
+            lblKeyword.Size = new Size(80, 25);
+            lblKeyword.TabIndex = 11;
+            lblKeyword.Text = "Từ khóa:";
+            // 
+            // txtKeyword
+            // 
+            txtKeyword.Location = new Point(125, 277);
+            txtKeyword.Name = "txtKeyword";
+            txtKeyword.PlaceholderText = "Nhập tên nhóm hàng...";
+            txtKeyword.Size = new Size(575, 31);
+            txtKeyword.TabIndex = 12;
+            // 
+            // btnSearch
+            // 
+            btnSearch.BackColor = Color.RoyalBlue;
+            btnSearch.Cursor = Cursors.Hand;
+            btnSearch.FlatStyle = FlatStyle.Flat;
+            btnSearch.ForeColor = Color.White;
+            btnSearch.Location = new Point(715, 277);
+            btnSearch.Name = "btnSearch";
+            btnSearch.Size = new Size(155, 34);
+            btnSearch.TabIndex = 13;
+            btnSearch.Text = "Tìm kiếm";
+            btnSearch.UseVisualStyleBackColor = false;
+            btnSearch.Click += btnSearch_Click;
+            // 
+            // dgvCategories
+            // 
+            dgvCategories.AllowUserToAddRows = false;
+            dgvCategories.AllowUserToDeleteRows = false;
+            dgvCategories.AllowUserToOrderColumns = true;
+            dgvCategories.AllowUserToResizeRows = false;
+            dgvCategories.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvCategories.BackgroundColor = Color.White;
+            dgvCategories.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvCategories.Location = new Point(25, 330);
+            dgvCategories.MultiSelect = false;
+            dgvCategories.Name = "dgvCategories";
+            dgvCategories.ReadOnly = true;
+            dgvCategories.RowHeadersVisible = false;
+            dgvCategories.RowHeadersWidth = 51;
+            dgvCategories.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvCategories.Size = new Size(850, 195);
+            dgvCategories.TabIndex = 14;
+            dgvCategories.CellClick += dgvCategories_CellClick;
             // 
             // FormCategoryManagement
             // 
@@ -165,6 +225,10 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.WhiteSmoke;
             ClientSize = new Size(898, 542);
+            Controls.Add(dgvCategories);
+            Controls.Add(btnSearch);
+            Controls.Add(txtKeyword);
+            Controls.Add(lblKeyword);
             Controls.Add(btnDelete);
             Controls.Add(btnUpdate);
             Controls.Add(btnAdd);
@@ -178,11 +242,13 @@
             Controls.Add(lblTitle);
             Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 163);
             FormBorderStyle = FormBorderStyle.FixedSingle;
-            Margin = new Padding(4, 4, 4, 4);
+            Margin = new Padding(4);
             MaximizeBox = false;
             Name = "FormCategoryManagement";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Quản lý nhóm hàng";
+            Load += FormCategoryManagement_Load_1;
+            ((System.ComponentModel.ISupportInitialize)dgvCategories).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -200,5 +266,9 @@
         private Button btnAdd;
         private Button btnUpdate;
         private Button btnDelete;
+        private Label lblKeyword;
+        private TextBox txtKeyword;
+        private Button btnSearch;
+        private DataGridView dgvCategories;
     }
 }
