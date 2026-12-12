@@ -1,4 +1,4 @@
-﻿# 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
+# 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
 
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
 > **Bài thực hành:** Buổi 1 & Buổi 2 – RESTful Web API, Bảo mật JWT Authentication, Phân quyền Role-Based, Data Annotations & WinForms Client
@@ -116,5 +116,3 @@ Mini-SuperMarket-trananhkiet/
 - **Họ tên sinh viên:** Trần Anh Kiệt
 - **Mã sinh viên:** 2124110217
 - **Lớp học phần:** CCQ2411G
-
-Tham khảo mã Buổi 2 của [Nguyễn Thành Nhân](https://github.com/nhan0706/Mini-SuperMarket-NguyenThanhNhan/tree/buoi_02).
