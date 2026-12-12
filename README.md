@@ -1,4 +1,4 @@
-﻿# Snack Box • Cửa hàng đồ ăn vặt tuổi thơ
+# Snack Box • Cửa hàng đồ ăn vặt tuổi thơ
 
 Trần Anh Kiệt — Lập trình ứng dụng .NET Core, Buổi 2 và 3
 
@@ -38,5 +38,3 @@ SELECT * FROM dbo.Categories ORDER BY CategoryId;
 SELECT * FROM dbo.Products ORDER BY ProductId;
 SELECT * FROM dbo.Customers ORDER BY CustomerId;
 ```
-
-Tham khảo mã Buổi 2 của [Nguyễn Thành Nhân](https://github.com/nhan0706/Mini-SuperMarket-NguyenThanhNhan/tree/buoi_02).
