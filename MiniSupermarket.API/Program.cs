@@ -1,8 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Microsoft.EntityFrameworkCore;
+using MiniSupermarket.API.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<SupermarketDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 // A new signing key invalidates classroom sessions when the API restarts.
 var signingKey = new SymmetricSecurityKey(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
 builder.Services.AddSingleton(signingKey);
@@ -53,6 +57,11 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
+    if (!EF.IsDesignTime && app.Configuration.GetValue("AutoMigrate", true))
+    {
+        using var scope = app.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<SupermarketDbContext>().Database.Migrate();
+    }
     app.UseSwagger();
     app.UseSwaggerUI();
 }
