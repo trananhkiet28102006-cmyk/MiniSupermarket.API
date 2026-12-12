@@ -1,120 +1,42 @@
-﻿# 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
+﻿# Snack Box • Cửa hàng đồ ăn vặt tuổi thơ
 
-> **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
-> **Bài thực hành:** Buổi 1 & Buổi 2 – RESTful Web API, Bảo mật JWT Authentication, Phân quyền Role-Based, Data Annotations & WinForms Client
+Trần Anh Kiệt — Lập trình ứng dụng .NET Core, Buổi 2 và 3
 
----
+WinForms gọi ASP.NET Core Web API qua HTTPS. Backend dùng EF Core 8.0.11 Code-First trên .NET 9 để đọc và ghi SQL Server bằng LINQ bất đồng bộ.
 
-## 🏗️ 1. Mô hình Kiến trúc Hệ thống (Client - Server)
+## Chạy trong Visual Studio
 
-Dự án được tổ chức theo mô hình phân tầng gồm 2 project độc lập trong cùng một Solution:
+1. Mở `Mini-SuperMarket-trananhkiet.sln` với .NET 9 SDK và khôi phục NuGet.
+2. Kiểm tra `ConnectionStrings.DefaultConnection` trong `MiniSupermarket.API/appsettings.json`. Mặc định dùng SQL Server trên máy hiện tại (Server=.), Windows Authentication và MiniSupermarketDb. Với SQL Express, dùng `Server=.\\SQLEXPRESS` trong JSON. Tài khoản Windows cần quyền tạo cơ sở dữ liệu và bảng. Nếu đã có database cùng tên từ bài khác, chọn tên mới trước khi chạy.
+3. Chạy MiniSupermarket.API bằng profile **https**. Chấp nhận chứng chỉ HTTPS phát triển nếu Visual Studio yêu cầu. Trong Development, API tự áp dụng các migration còn thiếu khi khởi động. Có thể chạy thủ công bằng `Update-Database -Project MiniSupermarket.API -StartupProject MiniSupermarket.API` trong Package Manager Console. Ba migration đã có trong mã nguồn.
+4. Mở [Swagger](https://localhost:7123/swagger), giữ API chạy. Nhấp phải MiniSupermarket.WinForms, chọn Debug → Start New Instance. Đăng nhập rồi chọn nhóm hàng hoặc khách hàng.
+5. Nếu lỗi mã hóa SQL Server, kiểm tra kết nối tới cùng instance trong SSMS bằng tài khoản Windows đang chạy Visual Studio. Nếu WinForms báo không kết nối được, kiểm tra API đã khởi động thành công trên cổng 7123.
 
-- **`MiniSupermarket.API` (Backend):** Dự án ASP.NET Core Web API chịu trách nhiệm quản lý dữ liệu In-Memory, kiểm tra hợp lệ dữ liệu bằng **Data Annotations**, xác thực người dùng bằng **JWT Bearer Token** (`AuthController`), phân quyền theo vai trò (`Admin`, `Cashier`) và cung cấp các RESTful API chuẩn hóa (`GET`, `POST`, `PUT`, `DELETE`, `Search`).
-- **`MiniSupermarket.WinForms` (Frontend Client):** Ứng dụng Windows Forms đóng vai trò giao diện đăng nhập và quản lý tại quầy, sử dụng `HttpClient`, `System.Net.Http.Json` cùng `SessionManager` để lưu trữ JWT Token, đính kèm header `Authorization: Bearer <token>` khi gọi API và phân quyền giao diện theo vai trò đang đăng nhập.
+## Đăng nhập Buổi 2
 
----
+Tài khoản mẫu chỉ dùng để thực hành trên máy cá nhân. Cả admin và cashier dùng mật khẩu 123456. Cả hai có thể quản lý nhóm hàng, xem, thêm, sửa và tìm khách hàng. Chỉ admin được xóa khách hàng và gọi GET /api/categories/admin-dashboard. Cả hai gọi được GET /api/categories/staff-pos.
 
-## 🛠️ 2. Công nghệ & Công cụ Sử dụng
+Trong Swagger, gọi POST /api/auth/login với username và password. Sao chép giá trị token, nhấn Authorize và dán token không kèm chữ Bearer. Token hết hạn sau 2 giờ hoặc khi API khởi động lại. Khi đó mở lại WinForms để đăng nhập. Tên khách hàng dài 2–100 ký tự, số điện thoại gồm 10 chữ số bắt đầu bằng 0, địa chỉ tối đa 200 ký tự và điểm từ 0 đến 1.000.000.
 
-- **Ngôn ngữ lập trình:** C# (.NET 9.0)
-- **Backend:** ASP.NET Core Web API, Controllers, In-Memory Data, LINQ, Data Annotations
-- **Bảo mật & Phân quyền:** `System.IdentityModel.Tokens.Jwt`, `Microsoft.AspNetCore.Authentication.JwtBearer`, `[Authorize]`, `[Authorize(Roles = ...)]`
-- **Frontend:** Windows Forms App, `System.Net.Http.Json`, `SessionManager` / `ApiClientService`
-- **Kiểm thử API:** Swagger UI (`Swashbuckle.AspNetCore`) tích hợp nút **Authorize 🔒** nhập Bearer Token
-- **Môi trường phát triển:** Visual Studio 2022 / 2026
+## Dữ liệu và chức năng
 
----
+- InitialCreateDatabase tạo Categories với 5 nhóm đồ ăn vặt và Products với mã vạch duy nhất. Một nhóm có nhiều sản phẩm. Không xóa nhóm đang có sản phẩm.
+- AddCustomersTable tạo Customers với 3 khách hàng mẫu. Số điện thoại duy nhất, điểm mặc định 0 và hạng mặc định Chuẩn.
+- Hai đường dẫn `/api/categories` và `/api/customers` hỗ trợ GET danh sách, POST thêm, GET/PUT/DELETE theo `/{id}` và GET `/search?keyword=...`. Tìm nhóm theo tên, khách theo tên hoặc số điện thoại. Khi sửa, mã trong nội dung phải khớp mã trên đường dẫn.
+- SeedSnackBoxProducts thêm 20 sản phẩm mẫu, mỗi nhóm có 4 món. Mã vạch, giá và tồn kho chỉ dùng để thực hành. Chưa có màn hình quản lý sản phẩm.
 
-## 📂 3. Cấu trúc Solution & Các phân hệ đã hoàn thành
+## Kiểm tra lưu dữ liệu
 
-```text
-Mini-SuperMarket-trananhkiet/
-│
-├── MiniSupermarket.API/                 # Dự án Backend Web API
-│   ├── Models/
-│   │   ├── Category.cs                  # Thực thể Nhóm hàng hóa
-│   │   └── Customer.cs                  # Thực thể Khách hàng thân thiết (kèm Data Annotations)
-│   ├── Controllers/
-│   │   ├── AuthController.cs            # API Đăng nhập & cấp phát JWT Token (HS256)
-│   │   ├── CategoriesController.cs      # API CRUD, Tìm kiếm Nhóm hàng ([Authorize]) & endpoint phân quyền
-│   │   └── CustomersController.cs       # API CRUD, Tìm kiếm, kiểm tra trùng SĐT & phân quyền Xóa (Admin)
-│   ├── Properties/
-│   │   └── launchSettings.json          # Cấu hình cổng https://localhost:7123 & tự mở Swagger UI
-│   └── Program.cs                       # Cấu hình JWT Bearer, Middleware & Swagger Authorize
-│
-├── MiniSupermarket.WinForms/            # Dự án Frontend Windows Forms
-│   ├── SessionManager.cs                # Lưu phiên đăng nhập (JwtToken, CurrentRole) & ApiClientService
-│   ├── FormLogin.cs                     # Giao diện Đăng nhập lấy JWT Token từ API
-│   ├── Form1.cs                         # Màn hình chính chọn phân hệ nghiệp vụ theo quyền hiện tại
-│   ├── FormCategoryManagement.cs        # Giao diện Quản lý Nhóm hàng (gọi API kèm Bearer Token)
-│   ├── FormCustomerManagement.cs        # Giao diện Quản lý Khách hàng (kèm Bearer Token & khóa nút Xóa với Cashier)
-│   └── Program.cs                       # Điểm khởi chạy ứng dụng (mở FormLogin đầu tiên)
-│
-├── Mini-SuperMarket-trananhkiet.sln # Tệp Solution
-└── README.md                            # Tài liệu mô tả dự án
+1. Trong SSMS, kiểm tra lần khởi tạo đầu bằng các truy vấn dưới đây.
+2. Thêm nhóm “Bánh thử” và một khách có số điện thoại mới trong WinForms. Tìm theo tên nhóm và một phần số điện thoại. Chọn từng dòng, sửa mô tả và điểm rồi tải lại.
+3. Tắt cả hai ứng dụng, mở lại và đối chiếu với SSMS. Xóa hai dòng vừa thêm, kiểm tra lại danh sách. Dùng file MiniSupermarket.API.http để thử thêm các yêu cầu API.
+
+```sql
+USE MiniSupermarketDb;
+SELECT * FROM dbo.__EFMigrationsHistory;
+SELECT * FROM dbo.Categories ORDER BY CategoryId;
+SELECT * FROM dbo.Products ORDER BY ProductId;
+SELECT * FROM dbo.Customers ORDER BY CustomerId;
 ```
-
----
-
-## 🔐 4. Bảo mật JWT & Danh sách API Endpoints
-
-### Tài khoản kiểm thử mặc định
-| Tài khoản | Mật khẩu | Vai trò (`Role`) | Quyền hạn |
-| :--- | :--- | :--- | :--- |
-| `admin` | `123456` | `Admin` | Toàn quyền CRUD, truy cập `admin-dashboard`, `staff-pos` và **Xóa khách hàng** |
-| `cashier` | `123456` | `Cashier` | Xem / Tìm kiếm / Thêm / Sửa danh mục & khách hàng, truy cập `staff-pos`, **bị khóa quyền Xóa khách hàng** (`403 Forbidden`) |
-
-### 1. Xác thực (`/api/auth`)
-| Phương thức | Endpoint | Phân quyền | Chức năng |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/login` | Public | Đăng nhập, trả về chuỗi JWT Token (hiệu lực 2 giờ) & `role` |
-
-### 2. Quản lý Nhóm hàng (`/api/categories`)
-| Phương thức | Endpoint | Phân quyền | Chức năng |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/categories` | `[Authorize]` | Lấy toàn bộ danh sách nhóm hàng |
-| `GET` | `/api/categories/{id}` | `[Authorize]` | Lấy chi tiết nhóm hàng theo ID |
-| `GET` | `/api/categories/search?keyword=...` | `[Authorize]` | Tìm kiếm nhóm hàng theo tên |
-| `POST` | `/api/categories` | `[Authorize]` | Thêm mới nhóm hàng |
-| `PUT` | `/api/categories/{id}` | `[Authorize]` | Cập nhật thông tin nhóm hàng |
-| `DELETE` | `/api/categories/{id}` | `[Authorize]` | Xóa nhóm hàng theo ID |
-| `GET` | `/api/categories/admin-dashboard` | `Admin` | Kiểm tra phân quyền dành riêng cho Quản trị viên |
-| `GET` | `/api/categories/staff-pos` | `Admin, Cashier` | Kiểm tra phân quyền chung cho nhân viên POS |
-
-### 3. Quản lý Khách hàng (`/api/customers`)
-| Phương thức | Endpoint | Phân quyền | Chức năng |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/customers` | `Admin, Cashier` | Lấy toàn bộ danh sách khách hàng |
-| `GET` | `/api/customers/{id}` | `Admin, Cashier` | Lấy chi tiết khách hàng theo ID |
-| `GET` | `/api/customers/search?keyword=...` | `Admin, Cashier` | Tìm kiếm theo tên hoặc số điện thoại |
-| `POST` | `/api/customers` | `Admin, Cashier` | Thêm mới khách hàng (validate Data Annotations & `409 Conflict` nếu trùng SĐT) |
-| `PUT` | `/api/customers/{id}` | `Admin, Cashier` | Cập nhật thông tin khách hàng |
-| `DELETE` | `/api/customers/{id}` | **`Admin`** | Xóa khách hàng theo ID (chặn `Cashier` với `403 Forbidden`) |
-
----
-
-## 🚀 5. Hướng dẫn Chạy và Kiểm thử Dự án
-
-### Chạy đồng thời cả 2 Project trên Visual Studio
-1. Mở tệp `Mini-SuperMarket-trananhkiet.sln` bằng Visual Studio.
-2. Nhấp chuột phải vào tên Solution (trên cùng) → chọn **Configure Startup Projects...** (hoặc **Properties**).
-3. Chọn **Multiple startup projects** và đặt cột **Action** cho cả 2 project thành **Start**:
-   - `MiniSupermarket.API` → **Start**
-   - `MiniSupermarket.WinForms` → **Start**
-4. Nhấn **Apply** → **OK**, sau đó nhấn **F5** để khởi chạy đồng thời Web API (Swagger UI tại `https://localhost:7123/swagger`) và giao diện WinForms (`FormLogin`).
-
-### Kiểm thử nhanh
-- **Trên Swagger UI:** Gọi `POST /api/auth/login` để lấy `token` → bấm nút **Authorize 🔒** ở góc phải → dán `token` vào ô Value → thử gọi các API của `Categories` và `Customers`.
-- **Trên WinForms:**
-  - Đăng nhập `cashier` / `123456` → vào **Quản lý Khách hàng** kiểm tra tải danh sách, Thêm/Sửa/Tìm kiếm thành công và nút **Xóa** bị khóa (`Xóa (Chỉ Admin)`).
-  - Đăng nhập `admin` / `123456` → vào **Quản lý Khách hàng** kiểm tra đầy đủ cả 4 thao tác Thêm/Sửa/Xóa/Tìm kiếm.
-
----
-
-## 👨‍💻 6. Tác giả
-
-- **Họ tên sinh viên:** Trần Anh Kiệt
-- **Mã sinh viên:** 2124110217
-- **Lớp học phần:** CCQ2411G
 
 Tham khảo mã Buổi 2 của [Nguyễn Thành Nhân](https://github.com/nhan0706/Mini-SuperMarket-NguyenThanhNhan/tree/buoi_02).
