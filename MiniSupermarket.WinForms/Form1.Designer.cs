@@ -28,97 +28,79 @@
         /// </summary>
         private void InitializeComponent()
         {
-            lblTitle = new Label();
-            btnCategory = new Button();
-            btnCustomer = new Button();
-            btnExit = new Button();
+            lblHeading = new Label();
+            lblSubtitle = new Label();
+            btnOpenCategories = new Button();
+            btnOpenCustomers = new Button();
             SuspendLayout();
             // 
-            // lblTitle
+            // lblHeading
             // 
-            lblTitle.BackColor = Color.MidnightBlue;
-            lblTitle.Font = new Font("Segoe UI", 22.2F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(10, 10);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(880, 65);
-            lblTitle.TabIndex = 0;
-            lblTitle.Text = "QUẢN LÝ SIÊU THỊ MINI";
-            lblTitle.TextAlign = ContentAlignment.MiddleCenter;
+            lblHeading.AutoSize = false;
+            lblHeading.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            lblHeading.Location = new Point(24, 28);
+            lblHeading.Name = "lblHeading";
+            lblHeading.Size = new Size(432, 34);
+            lblHeading.TabIndex = 0;
+            lblHeading.Text = "SNACK BOX";
+            lblHeading.TextAlign = ContentAlignment.MiddleCenter;
             // 
-            // btnCategory
+            // lblSubtitle
             // 
-            btnCategory.BackColor = Color.RoyalBlue;
-            btnCategory.CausesValidation = false;
-            btnCategory.Cursor = Cursors.Hand;
-            btnCategory.FlatStyle = FlatStyle.Flat;
-            btnCategory.Font = new Font("Segoe UI", 16.2F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            btnCategory.ForeColor = Color.White;
-            btnCategory.Location = new Point(10, 95);
-            btnCategory.Name = "btnCategory";
-            btnCategory.Size = new Size(430, 125);
-            btnCategory.TabIndex = 1;
-            btnCategory.Text = "Quản lý nhóm hàng";
-            btnCategory.UseVisualStyleBackColor = false;
-            btnCategory.Click += btnCategory_Click;
+            lblSubtitle.AutoSize = false;
+            lblSubtitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+            lblSubtitle.ForeColor = Color.DimGray;
+            lblSubtitle.Location = new Point(24, 65);
+            lblSubtitle.Name = "lblSubtitle";
+            lblSubtitle.Size = new Size(432, 22);
+            lblSubtitle.TabIndex = 1;
+            lblSubtitle.Text = "Cửa hàng đồ ăn vặt tuổi thơ";
+            lblSubtitle.TextAlign = ContentAlignment.MiddleCenter;
             // 
-            // btnCustomer
+            // btnOpenCategories
             // 
-            btnCustomer.BackColor = Color.SeaGreen;
-            btnCustomer.CausesValidation = false;
-            btnCustomer.Cursor = Cursors.Hand;
-            btnCustomer.FlatStyle = FlatStyle.Flat;
-            btnCustomer.Font = new Font("Segoe UI", 16.2F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            btnCustomer.ForeColor = Color.White;
-            btnCustomer.Location = new Point(460, 95);
-            btnCustomer.Name = "btnCustomer";
-            btnCustomer.Size = new Size(430, 125);
-            btnCustomer.TabIndex = 2;
-            btnCustomer.Text = "Quản lý khách hàng";
-            btnCustomer.UseVisualStyleBackColor = false;
-            btnCustomer.Click += btnCustomer_Click;
+            btnOpenCategories.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            btnOpenCategories.Location = new Point(70, 112);
+            btnOpenCategories.Name = "btnOpenCategories";
+            btnOpenCategories.Size = new Size(340, 54);
+            btnOpenCategories.TabIndex = 2;
+            btnOpenCategories.Text = "Quản lý Danh mục Nhóm hàng (Categories)";
+            btnOpenCategories.UseVisualStyleBackColor = true;
+            btnOpenCategories.Click += btnOpenCategories_Click;
             // 
-            // btnExit
+            // btnOpenCustomers
             // 
-            btnExit.BackColor = Color.Firebrick;
-            btnExit.CausesValidation = false;
-            btnExit.Cursor = Cursors.Hand;
-            btnExit.FlatStyle = FlatStyle.Flat;
-            btnExit.Font = new Font("Segoe UI", 16.2F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            btnExit.ForeColor = Color.White;
-            btnExit.Location = new Point(10, 240);
-            btnExit.Name = "btnExit";
-            btnExit.Size = new Size(880, 50);
-            btnExit.TabIndex = 3;
-            btnExit.Text = "Thoát chương trình";
-            btnExit.UseVisualStyleBackColor = false;
-            btnExit.Click += btnExit_Click;
+            btnOpenCustomers.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            btnOpenCustomers.Location = new Point(70, 184);
+            btnOpenCustomers.Name = "btnOpenCustomers";
+            btnOpenCustomers.Size = new Size(340, 54);
+            btnOpenCustomers.TabIndex = 3;
+            btnOpenCustomers.Text = "Quản lý Khách hàng Thân thiết (Customers)";
+            btnOpenCustomers.UseVisualStyleBackColor = true;
+            btnOpenCustomers.Click += btnOpenCustomers_Click;
             // 
             // Form1
             // 
-            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.WhiteSmoke;
-            ClientSize = new Size(1122, 415);
-            Controls.Add(btnExit);
-            Controls.Add(btnCustomer);
-            Controls.Add(btnCategory);
-            Controls.Add(lblTitle);
-            Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 163);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            Margin = new Padding(4);
+            ClientSize = new Size(480, 275);
+            Controls.Add(lblHeading);
+            Controls.Add(lblSubtitle);
+            Controls.Add(btnOpenCategories);
+            Controls.Add(btnOpenCustomers);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Quản lý siêu thị mini";
+            Text = "Snack Box - Trang chủ";
             ResumeLayout(false);
         }
 
         #endregion
 
-        private Label lblTitle;
-        private Button btnCategory;
-        private Button btnCustomer;
-        private Button btnExit;
+        private Label lblHeading;
+        private Label lblSubtitle;
+        private Button btnOpenCategories;
+        private Button btnOpenCustomers;
     }
 }
