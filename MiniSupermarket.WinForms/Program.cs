@@ -2,14 +2,16 @@
 {
     internal static class Program
     {
+        /// <summary>
+        ///  The main entry point for the application.
+        /// </summary>
         [STAThread]
         static void Main()
         {
-            // Khởi tạo cấu hình ứng dụng WinForms
+            // To customize application configuration such as set high DPI settings or default font,
+            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-
-            // Khởi chạy giao diện menu chính
-            Application.Run(new Form1());
+            Application.Run(new FormLogin());
         }
     }
 }
