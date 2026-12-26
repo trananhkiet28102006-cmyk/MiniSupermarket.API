@@ -5,8 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using MiniSupermarket.API.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Missing DefaultConnection.");
 builder.Services.AddDbContext<SupermarketDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseMySql(connectionString, new MariaDbServerVersion(new Version(10, 11, 16))));
 // A new signing key invalidates classroom sessions when the API restarts.
 var signingKey = new SymmetricSecurityKey(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
 builder.Services.AddSingleton(signingKey);

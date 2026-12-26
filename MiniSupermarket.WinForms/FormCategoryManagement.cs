@@ -10,6 +10,14 @@ namespace MiniSupermarket.WinForms
         public FormCategoryManagement()
         {
             InitializeComponent();
+            BackColor = UiTheme.PageBg;
+            lblTitle.ForeColor = UiTheme.TextPrimary;
+            UiTheme.StyleGrid(dgvCategories);
+            UiTheme.StyleButton(btnSearch, UiTheme.Primary, UiTheme.PrimaryHover);
+            UiTheme.StyleButton(btnLoad, UiTheme.Secondary, UiTheme.SecondaryHover);
+            UiTheme.StyleButton(btnAdd, UiTheme.Success, UiTheme.SuccessHover);
+            UiTheme.StyleButton(btnUpdate, UiTheme.Primary, UiTheme.PrimaryHover);
+            UiTheme.StyleButton(btnDelete, UiTheme.Danger, UiTheme.DangerHover);
         }
 
         // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng

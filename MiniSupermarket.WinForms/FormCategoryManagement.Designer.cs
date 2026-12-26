@@ -104,6 +104,8 @@
             dgvCategories.ReadOnly = true;
             dgvCategories.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvCategories.Size = new Size(516, 330);
+            dgvCategories.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
+            dgvCategories.BackgroundColor = Color.White;
             dgvCategories.TabIndex = 3;
             dgvCategories.CellClick += dgvCategories_CellClick;
             // 

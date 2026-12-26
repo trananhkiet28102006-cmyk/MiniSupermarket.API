@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniSupermarket.API.Data;
@@ -22,6 +22,14 @@ public class CustomersController(SupermarketDbContext db) : ControllerBase
         return item is null ? NotFound() : Ok(item);
     }
 
+    [HttpGet("phone/{phone}")]
+    public async Task<ActionResult<Customer>> GetByPhone(string phone)
+    {
+        var item = await db.Customers.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.PhoneNumber == phone.Trim());
+        return item is null ? NotFound() : Ok(item);
+    }
+
     [HttpGet("search")]
     public async Task<ActionResult<List<Customer>>> Search([FromQuery] string keyword)
     {
@@ -36,12 +44,17 @@ public class CustomersController(SupermarketDbContext db) : ControllerBase
     public async Task<IActionResult> Create(Customer item)
     {
         item.CustomerId = 0;
+        if (!User.IsInRole("Admin"))
+        {
+            item.RewardPoints = 0;
+            item.MembershipRank = "Chuẩn";
+        }
         db.Customers.Add(item);
         try
         {
             await db.SaveChangesAsync();
         }
-        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        catch (DbUpdateException ex) when (ex.InnerException is MySqlConnector.MySqlException { Number: 1062 })
         {
             return Conflict("Số điện thoại đã được sử dụng.");
         }
@@ -54,12 +67,19 @@ public class CustomersController(SupermarketDbContext db) : ControllerBase
         if (id != item.CustomerId) return BadRequest("Mã không khớp.");
         var existing = await db.Customers.FindAsync(id);
         if (existing is null) return NotFound();
-        db.Entry(existing).CurrentValues.SetValues(item);
+        existing.CustomerName = item.CustomerName;
+        existing.PhoneNumber = item.PhoneNumber;
+        existing.Address = item.Address;
+        if (User.IsInRole("Admin"))
+        {
+            existing.RewardPoints = item.RewardPoints;
+            existing.MembershipRank = item.MembershipRank;
+        }
         try
         {
             await db.SaveChangesAsync();
         }
-        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        catch (DbUpdateException ex) when (ex.InnerException is MySqlConnector.MySqlException { Number: 1062 })
         {
             return Conflict("Số điện thoại đã được sử dụng.");
         }

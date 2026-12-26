@@ -1,68 +1,66 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using MiniSupermarket.API.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
+namespace MiniSupermarket.API.Controllers;
 
-namespace MiniSupermarket.API.Controllers
+[Route("api/[controller]")]
+[ApiController]
+public class AuthController(SupermarketDbContext db, SymmetricSecurityKey signingKey) : ControllerBase
 {
-    [Route("api/[controller]")] // Định tuyến cơ sở: /api/auth
-    [ApiController]
-    public class AuthController : ControllerBase
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
     {
-        private readonly SymmetricSecurityKey _signingKey;
+        if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))
+            return BadRequest(new { success = false, message = "Vui lòng nhập tên đăng nhập và mật khẩu!" });
 
-        public AuthController(SymmetricSecurityKey signingKey)
-        {
-            _signingKey = signingKey;
-        }
+        var username = request.Username.Trim();
+        var user = await db.Users.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Username == username && u.PasswordHash == request.Password);
 
-        // Endpoint Đăng nhập: POST /api/auth/login
-        [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequestDto request)
-        {
-            // Kiểm tra tài khoản mẫu (Trong thực tế sẽ truy vấn qua EF Core / SQL Server)
-            if (request.Username == "admin" && request.Password == "123456")
-            {
-                var token = GenerateJwtToken(request.Username, "Admin");
-                return Ok(new { success = true, token = token, role = "Admin" });
-            }
-            else if (request.Username == "cashier" && request.Password == "123456")
-            {
-                var token = GenerateJwtToken(request.Username, "Cashier");
-                return Ok(new { success = true, token = token, role = "Cashier" });
-            }
-
-            // Trả về mã 401 nếu sai thông tin đăng nhập
+        if (user is null)
             return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
-        }
 
-        // Hàm phụ trợ: Sinh chuỗi JWT Token có chữ ký bảo mật HS256
-        private string GenerateJwtToken(string username, string role)
+        if (!user.IsActive)
+            return StatusCode(StatusCodes.Status403Forbidden, new { success = false, message = "Tài khoản đã bị khóa!" });
+
+        var token = GenerateJwtToken(user.Username, user.Role);
+        return Ok(new
         {
-            var tokenHandler = new JwtSecurityTokenHandler();
-
-            var tokenDescriptor = new SecurityTokenDescriptor
-            {
-                Issuer = "SnackBox.API",
-                Audience = "SnackBox.WinForms",
-                Subject = new ClaimsIdentity(new[] {
-                    new Claim(ClaimTypes.Name, username),
-                    new Claim(ClaimTypes.Role, role)
-                }),
-                Expires = DateTime.UtcNow.AddHours(2), // Thời hạn sống của token là 2 tiếng
-                SigningCredentials = new SigningCredentials(_signingKey, SecurityAlgorithms.HmacSha256Signature)
-            };
-
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-            return tokenHandler.WriteToken(token);
-        }
+            success = true,
+            token,
+            role = user.Role,
+            username = user.Username,
+            fullName = user.FullName
+        });
     }
 
-    // Lớp DTO hứng dữ liệu đăng nhập từ Client gửi lên
-    public class LoginRequestDto
+    private string GenerateJwtToken(string username, string role)
     {
-        public string Username { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
+        var tokenHandler = new JwtSecurityTokenHandler();
+        var tokenDescriptor = new SecurityTokenDescriptor
+        {
+            Issuer = "SnackBox.API",
+            Audience = "SnackBox.WinForms",
+            Subject = new ClaimsIdentity(new[]
+            {
+                new Claim(ClaimTypes.Name, username),
+                new Claim(ClaimTypes.Role, role)
+            }),
+            Expires = DateTime.UtcNow.AddHours(2),
+            SigningCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256Signature)
+        };
+
+        var token = tokenHandler.CreateToken(tokenDescriptor);
+        return tokenHandler.WriteToken(token);
     }
+}
+
+public class LoginRequestDto
+{
+    public string Username { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
 }

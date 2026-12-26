@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 using System.Windows.Forms;
 
 namespace MiniSupermarket.WinForms
@@ -10,9 +10,20 @@ namespace MiniSupermarket.WinForms
         public FormCustomerManagement()
         {
             InitializeComponent();
-            btnDelete.Enabled = SessionManager.CurrentRole == "Admin";
+            bool isAdmin = SessionManager.CurrentRole == "Admin";
+            btnDelete.Enabled = isAdmin;
+            txtRewardPoints.ReadOnly = !isAdmin;
+            cboMembershipRank.Enabled = isAdmin;
             txtPhoneNumber.MaxLength = 10;
             txtAddress.MaxLength = 200;
+            BackColor = UiTheme.PageBg;
+            lblTitle.ForeColor = UiTheme.TextPrimary;
+            UiTheme.StyleGrid(dgvCustomers);
+            UiTheme.StyleButton(btnSearch, UiTheme.Primary, UiTheme.PrimaryHover);
+            UiTheme.StyleButton(btnLoad, UiTheme.Secondary, UiTheme.SecondaryHover);
+            UiTheme.StyleButton(btnAdd, UiTheme.Success, UiTheme.SuccessHover);
+            UiTheme.StyleButton(btnUpdate, UiTheme.Primary, UiTheme.PrimaryHover);
+            UiTheme.StyleButton(btnDelete, UiTheme.Danger, UiTheme.DangerHover);
         }
 
         // Tự động tải danh sách khách hàng khi mở Form
@@ -60,25 +71,37 @@ namespace MiniSupermarket.WinForms
             }
         }
 
+        private object? BuildCustomerRequest(int id)
+        {
+            var profile = new
+            {
+                CustomerId = id,
+                CustomerName = txtCustomerName.Text.Trim(),
+                PhoneNumber = txtPhoneNumber.Text.Trim(),
+                Address = txtAddress.Text.Trim()
+            };
+            if (SessionManager.CurrentRole != "Admin") return profile;
+
+            if (!int.TryParse(txtRewardPoints.Text, out int points) || points < 0 || points > 1000000)
+            {
+                MessageBox.Show("Điểm tích lũy phải từ 0 đến 1.000.000.");
+                return null;
+            }
+            return new
+            {
+                profile.CustomerId, profile.CustomerName, profile.PhoneNumber, profile.Address,
+                RewardPoints = points,
+                MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
+            };
+        }
+
         // Nút THÊM MỚI (CREATE)
         private async void btnAdd_Click(object sender, EventArgs e)
         {
             try
             {
-                if (!int.TryParse(txtRewardPoints.Text, out int points) || points < 0 || points > 1000000)
-                {
-                    MessageBox.Show("Điểm tích lũy phải từ 0 đến 1.000.000.");
-                    return;
-                }
-
-                var newCustomer = new
-                {
-                    CustomerName = txtCustomerName.Text.Trim(),
-                    PhoneNumber = txtPhoneNumber.Text.Trim(),
-                    Address = txtAddress.Text.Trim(),
-                    RewardPoints = points,
-                    MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
-                };
+                var newCustomer = BuildCustomerRequest(0);
+                if (newCustomer is null) return;
 
                 var response = await _client.PostAsJsonAsync("customers", newCustomer);
                 if (response.IsSuccessStatusCode)
@@ -110,21 +133,8 @@ namespace MiniSupermarket.WinForms
             try
             {
                 int id = int.Parse(txtCustomerId.Text);
-                if (!int.TryParse(txtRewardPoints.Text, out int points) || points < 0 || points > 1000000)
-                {
-                    MessageBox.Show("Điểm tích lũy phải từ 0 đến 1.000.000.");
-                    return;
-                }
-
-                var updateCustomer = new
-                {
-                    CustomerId = id,
-                    CustomerName = txtCustomerName.Text.Trim(),
-                    PhoneNumber = txtPhoneNumber.Text.Trim(),
-                    Address = txtAddress.Text.Trim(),
-                    RewardPoints = points,
-                    MembershipRank = string.IsNullOrWhiteSpace(cboMembershipRank.Text) ? "Chuẩn" : cboMembershipRank.Text
-                };
+                var updateCustomer = BuildCustomerRequest(id);
+                if (updateCustomer is null) return;
 
                 var response = await _client.PutAsJsonAsync($"customers/{id}", updateCustomer);
                 if (response.IsSuccessStatusCode)

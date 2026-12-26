@@ -7,7 +7,7 @@ using MiniSupermarket.API.Models;
 namespace MiniSupermarket.API.Controllers;
 
 [ApiController]
-[Authorize(Roles = "Admin,Cashier")]
+[Authorize(Roles = "Admin,Warehouse")]
 [Route("api/[controller]")]
 public class CategoriesController(SupermarketDbContext db) : ControllerBase
 {
@@ -62,7 +62,7 @@ public class CategoriesController(SupermarketDbContext db) : ControllerBase
         {
             await db.SaveChangesAsync();
         }
-        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 547 })
+        catch (DbUpdateException ex) when (ex.InnerException is MySqlConnector.MySqlException { Number: 1451 })
         {
             return Conflict("Nhóm hàng đang có sản phẩm.");
         }
@@ -74,5 +74,6 @@ public class CategoriesController(SupermarketDbContext db) : ControllerBase
     public IActionResult GetAdminDashboard() => Ok(new { message = "Quản trị Snack Box" });
 
     [HttpGet("staff-pos")]
+    [Authorize(Roles = "Admin,Cashier")]
     public IActionResult GetStaffPos() => Ok(new { message = "Quầy thu ngân Snack Box" });
 }
